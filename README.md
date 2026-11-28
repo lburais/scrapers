@@ -1,6 +1,6 @@
 # scrapers
 
-Des outils Python pour archiver des profils **FindPenguins** ou **Polarsteps** et des listes Apple Reminders, puis générer séparément des articles reStructuredText pour Pelican.
+Des outils Python pour archiver des profils **FindPenguins** ou **Polarsteps**, des personnes **Geneanet** et des listes Apple Reminders, puis générer séparément des articles reStructuredText pour Pelican.
 
 Les scrapers authentifient et téléchargent les données et médias, puis génèrent des archives **GPX**, **XML** et JSON ; `aventures2rst.py` les convertit en sources Pelican. `reminder.py` prépare une commande **rem** à exécuter manuellement ; `reminders2rst.py` génère un article par rappel exporté.
 
@@ -29,6 +29,7 @@ Le projet est structuré de manière hautement modulaire :
 ```text
 ├── scrapers.py              # Point d'entrée CLI et sélection du programme
 ├── findpenguins.py          # Orchestrateur FindPenguins
+├── geneanet.py              # Archives de pages Geneanet et export GEDCOM
 ├── polarsteps.py            # Archive Polarsteps par API et connexion automatique ou interactive
 ├── polarsteps_config.py     # Endpoints, version de l'API et météo Polarsteps
 ├── polarsteps_utils.py      # Connexion, accès API et téléchargement des médias
@@ -72,7 +73,7 @@ python -m pip install -e .
 
 Les dépendances sont déclarées dans `pyproject.toml` ; `pip install -r requirements.txt`
 installe également le projet en mode éditable. L'installation fournit la seule commande
-`scrapers`, avec les sous-commandes `aventures`, `findpenguins`, `polarsteps`, `aventures2rst`, `reminder`
+`scrapers`, avec les sous-commandes `aventures`, `findpenguins`, `polarsteps`, `geneanet`, `aventures2rst`, `reminder`
 et `reminders2rst`. On peut aussi utiliser `python -m scrapers` ou, depuis le
 dépôt, `python scrapers.py`. Sans sous-commande, l'aide est affichée.
 
@@ -149,6 +150,7 @@ l'emplacement de l'exécutable.
 scrapers aventures profiles.json [--output DIR] [--content DIR] [--force] [--skip | --update]
 scrapers findpenguins profiles.json [--output DIR] [-t SLUG] [--force] [--skip | --update]
 scrapers polarsteps profiles.json [--output DIR] [-t SLUG] [--force] [--skip | --update]
+scrapers geneanet URL [--output DIR] [--depth N] [--force] [--skip]
 scrapers aventures2rst --output DIR [--content DIR] [-t SLUG] [--category CATEGORY] [--update]
 ```
 
@@ -167,6 +169,30 @@ archives. Les archives sont rangées sous `output/findpenguins` et
 et `../website/content/articles/polarsteps` par défaut. `--output` et `--content`
 remplacent leurs dossiers parents ; `--force`, `--skip` et `--update` s'appliquent aux deux
 services. Les deux services doivent être présents dans le fichier de profils.
+
+### Geneanet
+
+```bash
+scrapers geneanet 'https://gw.geneanet.org/arbre?p=prenom&n=nom' --output genealogy --depth 2
+scrapers geneanet 'https://gw.geneanet.org/arbre?p=prenom&n=nom' --output genealogy --depth 2 --skip
+```
+
+Le résultat est `genealogy/geneanet.ged` (GEDCOM 5.5.1 UTF-8) ; les pages HTML
+individuelles sont conservées dans `genealogy/html/`. `--depth` compte les liens
+de parenté suivis depuis la personne initiale (défaut : 1). Les personnes liées
+au dernier niveau sont incluses avec le nom disponible dans leur
+URL ou leur lien, sans charger leur page. Parents, frères et sœurs, conjoints et enfants
+liés sont suivis ; le navigateur n'est pas authentifié et les personnes sans
+lien individuel ne peuvent pas être suivies. Les liens Geneanet utilisant
+des identifiants différents pour la même personne peuvent produire des doublons.
+Les liens entre frères et sœurs dont les parents communs ne sont pas établis
+sont représentés par une famille aux parents inconnus.
+
+`--skip` relit uniquement les captures nécessaires à la profondeur demandée
+et signale toute capture manquante, sans accès réseau. `--force` supprime
+**tout** le dossier `--output` avant la collecte ; `--skip` désactive
+`--force`. Un refus d'accès ou une page individuelle non reconnue arrête la
+collecte sans remplacer le GEDCOM existant.
 
 ### FindPenguins
 

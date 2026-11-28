@@ -106,7 +106,8 @@ XML/GPX output (trip metadata extensions):
 `trip.rst` keeps trip summary metadata for a consuming site's trip index. It contains no body
 sections for standalone period/duration/distance, insights, or footprint links. Country names
 are emitted as tags, and transport modes with kilometer values are combined in the generated RST
-metadata as the `Transport` field. `Countries` contains names, while `CountryFlags` contains
+metadata as the `Transport` field. Trip titles retain their original flag emoji. `Countries`
+contains names, while `CountryFlags` contains
 semicolon-separated `name|flags/path.webp` pairs (an unavailable image has an empty path).
 The scraper itself does not generate a profile page or global
 FindPenguins index; a consuming site builds its own index from these trip pages.

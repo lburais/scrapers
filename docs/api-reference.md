@@ -25,6 +25,15 @@ module-private helpers. Docstrings in the source provide further details.
 | `scrape(username, output="output", trip_slug=None, skip=False, credentials=None, sizes=None, update=False)` | Archive a profile via the API or saved snapshots, optionally processing only modified trips. |
 | `scrape_profiles(profiles_file, output="output", trip_slug=None, skip=False, force=False, update=False)` | Archive Polarsteps accounts; skip and update disable force. |
 
+## `geneanet.py` — Geneanet scraper
+
+| Function | Purpose |
+|---|---|
+| `person_url(url, base=None)` / `snapshot_path(url, output)` | Normalize individual URLs and locate their HTML snapshots. |
+| `parse_person(url, html)` | Extract a person, family links, events and notes from a saved page. |
+| `build_gedcom(people)` | Serialize individuals and reciprocal family relationships as GEDCOM 5.5.1. |
+| `scrape(url, output="output", depth=1, force=False, skip=False)` | Follow relatives to a bounded depth and write snapshots and GEDCOM. |
+
 ## `polarsteps_config.py` — Polarsteps configuration
 
 | Constant | Purpose |

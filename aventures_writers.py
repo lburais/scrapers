@@ -8,7 +8,7 @@ from urllib.parse import quote
 from functools import lru_cache
 from math import isfinite
 
-from common_utils import make_variant, shrink_image, strip_leading_flag, to_webp
+from common_utils import make_variant, shrink_image, to_webp
 
 HTML_CSS = """
 :root { --bg-color: #fcfbf9; --text-color: #2c2c2c; --primary-color: #1a365d; --meta-color: #718096; --border-color: #e2e8f0; }
@@ -347,7 +347,7 @@ def build_trip_rst(content_dir, trip_dir, user_data, trip, footprints, sizes, ca
     """
     uid = str(user_data.get("uid", "")).strip()
     trip_slug = str(trip.get("slug", "")).strip()
-    trip_title = strip_leading_flag(trip.get("title") or trip_slug)
+    trip_title = trip.get("title") or trip_slug
     rst_trip_dir = os.path.join(content_dir, uid, trip_slug)
     print(f"  - Building trip reStructuredText [{rst_trip_dir}]...")
 

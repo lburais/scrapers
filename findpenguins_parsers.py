@@ -362,7 +362,7 @@ def parse_trips(soup, tripid):
         slug = path_parts[-1]
 
         title_el = link_el.select_one(".content .title h2")
-        title = strip_leading_flag(clean_text(title_el.get_text())) if title_el else ""
+        title = clean_text(title_el.get_text()) if title_el else ""
 
         stats = link_el.select(".content .stats li")
         period = clean_text(stats[0].get_text()) if stats else ""
