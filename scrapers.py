@@ -33,6 +33,7 @@ def main():
     geneanet.add_argument("--output", default="output", help="Archive folder (default: output)")
     geneanet.add_argument("--depth", type=int, default=1, help="Number of relationship links to follow (default: 1)")
     geneanet.add_argument("--force", action="store_true", help="Clear the output folder before scraping")
+    geneanet.add_argument("--headless", action="store_true", help="Run the browser without a window (Geneanet may block it with HTTP 403)")
     geneanet.add_argument("--skip", action="store_true", help="Use saved HTML snapshots without navigating; disables --force")
 
     combined = commands.add_parser("aventures", help="Archive both services and generate Pelican articles")
@@ -75,7 +76,7 @@ def main():
     elif args.command == "geneanet":
         from geneanet import scrape
 
-        scrape(args.url, args.output, depth=args.depth, force=args.force, skip=args.skip)
+        scrape(args.url, args.output, depth=args.depth, force=args.force, skip=args.skip, headless=args.headless)
     elif args.command == "aventures":
         from findpenguins import scrapper
         from polarsteps import scrape_profiles

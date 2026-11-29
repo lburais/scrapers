@@ -317,7 +317,43 @@ def build_gedcom(people):
     return "\n".join(lines) + "\n"
 
 
-def scrape(url, output="output", depth=1, force=False, skip=False):
+def _accept_cookies(page):
+    """Accept the consent banner, as the Selenium loader does; absence is fine."""
+    try:
+        page.locator("button#tarteaucitronPersonalize2").click(timeout=3000)
+    except Exception:
+        pass
+
+
+def _wait_for_challenge(page, response, timeout=180):
+    """Give the user time to pass a Cloudflare check in the visible browser."""
+    def blocked():
+        try:
+            return "just a moment" in page.title().lower()
+        except Exception:
+            return False
+
+    if not blocked():
+        return response
+    print("  Cloudflare check detected: complete it in the browser window...")
+    for _ in range(timeout):
+        page.wait_for_timeout(1000)
+        if not blocked():
+            page.wait_for_load_state("domcontentloaded")
+            return None if page.url == "about:blank" else _Ok(response)
+    raise RuntimeError("Cloudflare check was not completed (use a visible browser, without --headless)")
+
+
+class _Ok:
+    """Stand-in response once a challenge passed: the real one reported the block."""
+    ok = True
+    status = 200
+
+    def __init__(self, original):
+        self.original = original
+
+
+def scrape(url, output="output", depth=1, force=False, skip=False, headless=False):
     """Scrape up to `depth` relationship links and write HTML snapshots and GEDCOM."""
     if depth < 0:
         raise ValueError("--depth must be non-negative")
@@ -339,11 +375,14 @@ def scrape(url, output="output", depth=1, force=False, skip=False):
                     raise FileNotFoundError(f"No saved HTML snapshot for {current}: {path}")
                 html = path.read_text(encoding="utf-8")
             else:
-                response = page.goto(current + "&lang=fr", wait_until="domcontentloaded", timeout=30000)
+                page_url = current + "&lang=fr" + "&type=fiche"
+                response = page.goto(page_url, wait_until="domcontentloaded", timeout=30000)
+                response = _wait_for_challenge(page, response)
                 if response is None or not response.ok:
                     raise RuntimeError(f"Geneanet request failed for {current}: HTTP {response.status if response else 'no response'}")
                 if urlsplit(page.url).hostname != "gw.geneanet.org":
                     raise RuntimeError(f"Geneanet redirected away from its tree site: {page.url}")
+                _accept_cookies(page)
                 html = page.content()
             person = parse_person(current, html)
             if not skip:
@@ -366,7 +405,7 @@ def scrape(url, output="output", depth=1, force=False, skip=False):
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+            browser = playwright.chromium.launch(headless=headless)
             try:
                 collect(browser.new_page())
             finally:
