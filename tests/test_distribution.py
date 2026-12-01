@@ -71,6 +71,7 @@ class DistributionTests(unittest.TestCase):
             source_files = {name.split("/", 1)[-1] for name in archive.getnames()}
         for files in (wheel_files, source_files):
             self.assertTrue(MODULES <= files, MODULES - files)
+            self.assertNotIn("geneanet.py", files)
             self.assertFalse({
                 "findpenguins_archive.py", "findpenguins_elevation.py", "findpenguins_writers.py",
             } & files)
@@ -83,6 +84,7 @@ class DistributionTests(unittest.TestCase):
         no_command = self.run_command("scrapers")
         self.assertEqual(no_command.stdout, result.stdout)
         self.assertEqual(no_command.stderr, "")
+        self.assertNotIn("geneanet", result.stdout)
         for command in COMMANDS:
             self.assertIn(command, result.stdout)
         for command in COMMANDS:
@@ -101,7 +103,7 @@ class DistributionTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--output", result.stdout)
-        for args in (("invalid",), ("--unknown",), ("reminder", "--unknown")):
+        for args in (("invalid",), ("geneanet",), ("--unknown",), ("reminder", "--unknown")):
             with self.subTest(args=args):
                 result = self.run_command("scrapers", *args, check=False)
                 self.assertEqual(result.returncode, 2)
